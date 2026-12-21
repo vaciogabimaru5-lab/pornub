@@ -1,0 +1,1656 @@
+index.html
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amor y Perdón</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            script: ['"Dancing Script"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0f2942',
+            cobalt: '#1d4ed8',
+            steel: '#3b6e9c',
+            ice: '#eef6ff',
+            frost: '#dbeafe',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(191, 219, 254, 0.45), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(219, 234, 254, 0.55), transparent 44%),
+        linear-gradient(180deg, #f8fbff 0%, #ffffff 48%, #f2f7fd 100%);
+      color: #0f2942;
+      min-height: 100vh;
+    }
+
+    /* Decoraciones leves: marco botánico y destellos discretos */
+    .soft-frame {
+      position: relative;
+    }
+    .soft-frame::before,
+    .soft-frame::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: rgba(59, 110, 156, 0.35);
+      pointer-events: none;
+    }
+    .soft-frame::before {
+      top: 12px;
+      left: 12px;
+      border-top: 1.5px solid;
+      border-left: 1.5px solid;
+      border-top-left-radius: 10px;
+    }
+    .soft-frame::after {
+      bottom: 12px;
+      right: 12px;
+      border-bottom: 1.5px solid;
+      border-right: 1.5px solid;
+      border-bottom-right-radius: 10px;
+    }
+
+    /* Marcos decorativos para personajes favoritos */
+    .char-frame-polaroid {
+      background: #ffffff;
+      padding: 12px 12px 18px;
+      border: 1px solid rgba(147, 197, 253, 0.7);
+      box-shadow: 0 10px 24px -14px rgba(15, 41, 66, 0.25);
+    }
+    .char-frame-double {
+      background: linear-gradient(180deg, #f8fbff, #ffffff);
+      padding: 10px;
+      border: 1px solid #93c5fd;
+      outline: 2px solid rgba(29, 78, 216, 0.14);
+      outline-offset: -6px;
+    }
+    .char-frame-classic {
+      background: #ffffff;
+      padding: 8px;
+      border: 2px solid #bfdbfe;
+      box-shadow: inset 0 0 0 3px #f8fbff, 0 10px 24px -14px rgba(15, 41, 66, 0.22);
+    }
+
+    .vinyl-disc {
+      background:
+        radial-gradient(circle at center, #ffffff 0 13%, #0f2942 13.5% 15%, #16324f 16% 36%, #0c2238 37% 58%, #1a3b5c 59% 79%, #0c2238 80% 100%);
+      box-shadow: 0 18px 36px -12px rgba(15, 41, 66, 0.35);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .vinyl-card:hover .vinyl-disc {
+      transform: rotate(135deg) scale(1.03);
+    }
+
+    .puzzle-grid {
+      display: grid;
+      gap: 6px;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .puzzle-tile {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      background-repeat: no-repeat;
+      box-shadow: 0 4px 12px rgba(15, 41, 66, 0.12);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .puzzle-tile:active {
+      cursor: grabbing;
+      transform: scale(0.97);
+    }
+
+    .puzzle-tile.selected {
+      box-shadow: 0 0 0 3px #1d4ed8, 0 10px 20px rgba(29, 78, 216, 0.28);
+      transform: scale(0.96);
+    }
+
+    .puzzle-tile.drag-over {
+      box-shadow: 0 0 0 3px #60a5fa;
+    }
+
+    .formal-overlay-text {
+      font-family: "Playfair Display", Georgia, serif;
+      letter-spacing: 0.12em;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    /* Animaciones de la Pokébola interactiva */
+    @keyframes pokeballShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-14deg) scale(1.04); }
+      40% { transform: rotate(14deg) scale(1.04); }
+      60% { transform: rotate(-9deg) scale(1.02); }
+      80% { transform: rotate(9deg) scale(1.02); }
+    }
+
+    .pokeball-shake {
+      animation: pokeballShake 0.28s ease-in-out;
+    }
+
+    .pokeball-top {
+      transform-origin: 50% 62%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pokeball-open .pokeball-top {
+      transform: translateY(-26px) rotate(-32deg);
+    }
+
+    .pokeball-glow {
+      transition: opacity 0.5s ease;
+    }
+
+    /* Alas de ángel: aleteo y vuelo hacia el apartado final */
+    @keyframes wingFlapLeft {
+      0%, 100% { transform: rotate(0deg) scaleY(1); }
+      50% { transform: rotate(22deg) scaleY(0.92); }
+    }
+
+    @keyframes wingFlapRight {
+      0%, 100% { transform: rotate(0deg) scaleY(1); }
+      50% { transform: rotate(-22deg) scaleY(0.92); }
+    }
+
+    @keyframes angelFlight {
+      0% { transform: translate(0, 0) scale(1); }
+      35% { transform: translate(28px, -14px) scale(1.03); }
+      70% { transform: translate(-20px, -28px) scale(0.98); }
+      100% { transform: translate(0, -10px) scale(1); }
+    }
+
+    .wing-left {
+      transform-origin: 145px 115px;
+      animation: wingFlapLeft 0.9s ease-in-out infinite;
+    }
+
+    .wing-right {
+      transform-origin: 175px 115px;
+      animation: wingFlapRight 0.9s ease-in-out infinite;
+    }
+
+    .angel-flight-active {
+      animation: angelFlight 4.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-frost selection:text-navy">
+
+  <!-- 1. BARRA SUPERIOR PEGAJOSA -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#inicio" class="font-serif text-lg sm:text-xl font-semibold tracking-tight text-navy flex items-center gap-2 shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-cobalt inline-block"></span>
+        Amor y Perdón
+      </a>
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar text-xs sm:text-sm font-medium text-slate-600">
+        <a href="#personajes" class="px-3 py-1.5 rounded-full hover:bg-ice hover:text-navy transition whitespace-nowrap">Personajes</a>
+        <a href="#rompecabezas" class="px-3 py-1.5 rounded-full hover:bg-ice hover:text-navy transition whitespace-nowrap">Rompecabezas</a>
+        <a href="#disculpa" class="px-3 py-1.5 rounded-full hover:bg-ice hover:text-navy transition whitespace-nowrap">Disculpa</a>
+        <a href="#pokebola" class="px-3 py-1.5 rounded-full hover:bg-ice hover:text-navy transition whitespace-nowrap">Pokébola</a>
+        <a href="#cancion" class="px-3 py-1.5 rounded-full hover:bg-ice hover:text-navy transition whitespace-nowrap">Fairy</a>
+        <a href="#regalo" class="px-3 py-1.5 rounded-full bg-navy text-white hover:bg-cobalt transition whitespace-nowrap">Regalo</a>
+        <a href="#alas-angel" class="px-3 py-1.5 rounded-full hover:bg-ice hover:text-navy transition whitespace-nowrap">Alas</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-navy text-white text-sm px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-14">
+
+    <!-- 2. INTRODUCCIÓN CON RAMO DE ROSAS AZULES (TÍTULO CENTRADO Y RAMO MODERADO) -->
+    <section id="inicio" class="soft-frame bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10 lg:p-12">
+      <div class="max-w-2xl mx-auto text-center space-y-4">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ice text-steel text-xs font-semibold tracking-wide uppercase">
+          <i class="fa-solid fa-spa"></i> Rosas azules para empezar
+        </span>
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-navy leading-tight">
+          Entre el azul del cielo y la calma de volver a intentarlo.
+        </h1>
+        <div class="flex items-center justify-center gap-3 text-sky-400/80 text-xs">
+          <span class="h-px w-12 bg-sky-200"></span>
+          <i class="fa-regular fa-gem"></i>
+          <span class="h-px w-12 bg-sky-200"></span>
+        </div>
+        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+          Este espacio reúne lo que nos gusta, lo que siento y lo que quiero pedirte con sinceridad. Empieza con estas rosas azules y recorre cada rincón a tu ritmo.
+        </p>
+      </div>
+
+      <div class="mt-8 flex flex-col items-center gap-5">
+        <div class="relative rounded-3xl overflow-hidden bg-ice/70 border border-slate-200/70 w-52 sm:w-60 aspect-[4/5] flex items-center justify-center p-3 float-slow shadow-sm">
+          <img id="introRoseImg" alt="Ramo de rosas azules" class="w-full h-full object-cover rounded-2xl hidden" />
+          <div id="introRoseSvg" class="w-full h-full flex items-center justify-center"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="#disculpa" class="px-5 py-2.5 rounded-full bg-navy text-white text-sm font-medium hover:bg-cobalt transition">
+            Leer disculpa
+          </a>
+          <label class="px-5 py-2.5 rounded-full bg-ice text-navy text-sm font-medium hover:bg-frost transition cursor-pointer inline-flex items-center gap-2">
+            <i class="fa-regular fa-image"></i> Cambiar ramo
+            <input id="introRoseInput" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEPARADOR DECORATIVO 1 -->
+    <div id="decor-1"></div>
+
+    <!-- 3. PERSONAJES FAVORITOS (CON MARCOS DECORATIVOS Y EDICIÓN) -->
+    <section id="personajes" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-steel">Galería editable</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold text-navy mt-1">Personajes favoritos</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">Agrega, edita o elimina personajes con marcos azules y blancos.</p>
+        </div>
+        <button id="openAddCharacterBtn" class="px-5 py-2.5 rounded-full bg-navy text-white text-sm font-medium hover:bg-cobalt transition inline-flex items-center gap-2 self-start sm:self-auto">
+          <i class="fa-solid fa-plus"></i> Agregar personaje
+        </button>
+      </div>
+
+      <!-- Formulario desplegable para agregar / editar personaje -->
+      <form id="addCharacterForm" class="hidden bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Nombre del personaje</label>
+            <input id="charName" type="text" required placeholder="Ej. Howl, Coral, Príncipe Azul..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cobalt/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Nota breve (opcional)</label>
+            <input id="charNote" type="text" placeholder="Por qué me recuerda a ti..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cobalt/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Estilo de marco</label>
+            <select id="charFrame" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cobalt/30">
+              <option value="polaroid">Polaroid azul y blanco</option>
+              <option value="double">Doble borde elegante</option>
+              <option value="classic">Marco clásico</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Subir imagen</label>
+            <input id="charFile" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-ice file:text-navy file:font-semibold hover:file:bg-frost" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">O URL de imagen</label>
+            <input id="charUrl" type="url" placeholder="https://..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cobalt/30" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelAddCharacterBtn" class="px-4 py-2 rounded-full text-sm text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+          <button id="submitCharacterBtn" type="submit" class="px-5 py-2 rounded-full bg-cobalt text-white text-sm font-medium hover:bg-navy transition">Guardar personaje</button>
+        </div>
+      </form>
+
+      <div id="charactersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- SEPARADOR DECORATIVO 2 -->
+    <div id="decor-2"></div>
+
+    <!-- 4. ROMPECABEZAS INTERACTIVO (REFERENCIA COMPACTA) -->
+    <section id="rompecabezas" class="soft-frame bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-steel">Juego interactivo</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold text-navy mt-1">Rompecabezas del personaje</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">Arrastra o toca dos piezas para intercambiarlas y armar la imagen.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-full bg-ice p-1 border border-slate-200/70">
+            <button id="size3Btn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-navy text-white transition">3 × 3</button>
+            <button id="size4Btn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-navy hover:bg-white/70 transition">4 × 4</button>
+          </div>
+          <label class="px-4 py-2 rounded-full bg-ice text-navy text-xs sm:text-sm font-medium hover:bg-frost transition cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i> Subir imagen
+            <input id="puzzleImageInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="shufflePuzzleBtn" class="px-4 py-2 rounded-full bg-navy text-white text-xs sm:text-sm font-medium hover:bg-cobalt transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-shuffle"></i> Mezclar
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8">
+          <div id="puzzleGrid" class="puzzle-grid bg-ice/60 p-2 rounded-2xl border border-slate-200/70"></div>
+        </div>
+        <div class="lg:col-span-4 space-y-4">
+          <div class="rounded-2xl bg-ice/60 border border-slate-200/70 p-3.5 flex items-center gap-3.5">
+            <div class="w-20 h-20 rounded-xl overflow-hidden bg-white border border-slate-200/70 shrink-0">
+              <img id="puzzleRefImg" alt="Referencia del rompecabezas" class="w-full h-full object-cover" />
+            </div>
+            <div class="min-w-0">
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-steel">Mini guía</span>
+              <span id="puzzleMoves" class="text-sm font-semibold text-navy">0 movimientos</span>
+              <p class="text-xs text-slate-500 mt-0.5">Toca dos piezas para cambiarlas.</p>
+            </div>
+          </div>
+          <div id="puzzleWinBanner" class="hidden rounded-2xl bg-navy text-white p-4 text-sm flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-sky-300 text-lg"></i>
+            <span>¡Lo lograste! El rompecabezas quedó completo.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEPARADOR DECORATIVO 3 -->
+    <div id="decor-3"></div>
+
+    <!-- 5. CARTA DE DISCULPA EDITABLE -->
+    <section id="disculpa" class="bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-steel">Desde el corazón</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold text-navy mt-1">Carta de disculpa</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="editApologyBtn" type="button" class="px-4 py-2 rounded-full bg-ice text-navy text-xs sm:text-sm font-medium hover:bg-frost transition inline-flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-regular fa-pen-to-square"></i> Editar carta
+          </button>
+          <button id="saveApologyBtn" type="button" class="hidden px-4 py-2 rounded-full bg-cobalt text-white text-xs sm:text-sm font-medium hover:bg-navy transition inline-flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-check"></i> Guardar
+          </button>
+          <button id="copyApologyBtn" type="button" class="px-4 py-2 rounded-full border border-slate-200 text-navy text-xs sm:text-sm font-medium hover:bg-ice transition inline-flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-regular fa-copy"></i> Copiar
+          </button>
+          <button id="resetApologyBtn" type="button" class="px-4 py-2 rounded-full border border-slate-200 text-slate-600 text-xs sm:text-sm font-medium hover:bg-slate-100 transition inline-flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i> Restaurar
+          </button>
+        </div>
+      </div>
+
+      <div id="apologyView" class="rounded-2xl bg-ice/55 border border-slate-200/70 p-6 sm:p-8 font-serif text-navy text-lg sm:text-xl leading-relaxed whitespace-pre-line"></div>
+      <textarea id="apologyEditor" rows="7" class="hidden w-full rounded-2xl border border-slate-300 bg-white p-5 font-serif text-navy text-lg leading-relaxed focus:outline-none focus:ring-2 focus:ring-cobalt/30"></textarea>
+    </section>
+
+    <!-- 5B. POKEBOLA INTERACTIVA (15 CLICS) CON CARTA DE PERDÓN EDITABLE -->
+    <section id="pokebola" class="soft-frame bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10 space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-widest text-steel">Cápsula secreta</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-semibold text-navy">Abre la pokébola</h2>
+        <p id="pokeballUrgeText" class="text-cobalt font-semibold text-sm sm:text-base min-h-[1.5rem] transition-all">
+          ¡Haz clic más rápido! Necesita 15 clics para abrirse.
+        </p>
+      </div>
+
+      <div class="flex flex-col items-center gap-4">
+        <button
+          id="pokeballBtn"
+          type="button"
+          aria-label="Hacer clic en la pokébola para abrirla"
+          class="group relative w-44 h-44 sm:w-52 sm:h-52 rounded-full focus:outline-none focus:ring-4 focus:ring-frost cursor-pointer flex items-center justify-center"
+        >
+          <div id="pokeballGlow" class="pokeball-glow opacity-0 absolute inset-2 rounded-full bg-sky-300/60 blur-xl pointer-events-none"></div>
+          <svg id="pokeballSvg" viewBox="0 0 220 220" class="w-full h-full drop-shadow-md">
+            <defs>
+              <linearGradient id="pokeBlueTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#0f2942" />
+              </linearGradient>
+              <linearGradient id="pokeWhiteBottom" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#dbeafe" />
+              </linearGradient>
+            </defs>
+            <!-- Mitad inferior blanca/azulada -->
+            <path d="M18 110 A92 92 0 0 0 202 110 Z" fill="url(#pokeWhiteBottom)" stroke="#0f2942" stroke-width="8" />
+            <!-- Mitad superior azul (se levanta al abrirse) -->
+            <g class="pokeball-top">
+              <path d="M18 110 A92 92 0 0 1 202 110 Z" fill="url(#pokeBlueTop)" stroke="#0f2942" stroke-width="8" />
+              <path d="M52 62 Q82 40 116 42" fill="none" stroke="#bfdbfe" stroke-width="6" stroke-linecap="round" opacity="0.7" />
+            </g>
+            <!-- Banda central -->
+            <rect x="16" y="100" width="188" height="20" rx="6" fill="#0f2942" />
+            <!-- Botón central -->
+            <circle cx="110" cy="110" r="30" fill="#0f2942" />
+            <circle cx="110" cy="110" r="21" fill="#ffffff" stroke="#93c5fd" stroke-width="4" />
+            <circle id="pokeballCore" cx="110" cy="110" r="9" fill="#dbeafe" />
+          </svg>
+        </button>
+
+        <!-- Barra de progreso de 15 clics -->
+        <div class="w-full max-w-sm space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-navy">
+            <span id="pokeballClicksLabel">0 / 15 clics</span>
+            <button id="resetPokeballBtn" type="button" class="text-steel hover:text-navy underline cursor-pointer">
+              Reiniciar pokébola
+            </button>
+          </div>
+          <div class="w-full h-3 rounded-full bg-ice border border-slate-200/80 overflow-hidden">
+            <div id="pokeballProgressBar" class="h-full w-0 bg-gradient-to-r from-steel to-cobalt transition-all duration-150 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carta de perdón revelada y editable al abrir la pokébola -->
+      <div id="pokeballLetterBox" class="hidden max-w-2xl mx-auto rounded-3xl bg-ice/75 border border-sky-200 p-6 sm:p-8 space-y-5 shadow-inner">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-200/80 pb-4">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-widest text-steel">Carta dentro de la pokébola</span>
+            <h3 class="font-display text-2xl sm:text-3xl font-semibold text-navy">Perdóname, de verdad</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="editPokeLetterBtn" type="button" class="px-4 py-2 rounded-full bg-white text-navy text-xs font-semibold border border-sky-200 hover:bg-frost transition cursor-pointer inline-flex items-center gap-1.5">
+              <i class="fa-regular fa-pen-to-square"></i> Editar carta
+            </button>
+            <button id="savePokeLetterBtn" type="button" class="hidden px-4 py-2 rounded-full bg-cobalt text-white text-xs font-semibold hover:bg-navy transition cursor-pointer inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-check"></i> Guardar
+            </button>
+            <button id="copyPokeLetterBtn" type="button" class="px-3.5 py-2 rounded-full bg-white text-navy text-xs font-semibold border border-sky-200 hover:bg-frost transition cursor-pointer inline-flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Copiar
+            </button>
+            <button id="resetPokeLetterBtn" type="button" class="px-3.5 py-2 rounded-full text-slate-600 text-xs font-semibold hover:bg-white/70 transition cursor-pointer">
+              Restaurar
+            </button>
+          </div>
+        </div>
+
+        <div id="pokeLetterView" class="font-serif text-navy text-lg sm:text-xl leading-relaxed whitespace-pre-line"></div>
+        <textarea id="pokeLetterEditor" rows="6" class="hidden w-full rounded-2xl border border-sky-300 bg-white p-4 font-serif text-navy text-lg leading-relaxed focus:outline-none focus:ring-2 focus:ring-cobalt/30"></textarea>
+      </div>
+    </section>
+
+    <!-- 6. VINILO "FAIRY" — JOHN MICHAEL HOWELL -->
+    <section id="cancion" class="soft-frame bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10 vinyl-card space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-5 flex justify-center">
+          <div class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full vinyl-disc flex items-center justify-center">
+            <div class="w-16 h-16 rounded-full bg-white border-4 border-navy flex flex-col items-center justify-center text-center shadow-inner px-1">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-navy leading-none">Fairy</span>
+              <span class="text-[8px] text-steel mt-0.5 leading-none">J. M. Howell</span>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 space-y-4 text-center md:text-left">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ice text-steel text-xs font-semibold uppercase tracking-wider">
+            <i class="fa-solid fa-compact-disc"></i> Dedicatoria musical
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold text-navy">Fairy — John Michael Howell</h2>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Abre la canción en YouTube o reproduce tu propio archivo MP3/URL aquí abajo. Debajo puedes escribir una nota o fragmento personal con la fuente que prefieras.
+          </p>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
+            <a href="https://www.youtube.com/results?search_query=Fairy+John+Michael+Howell" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-navy text-white text-sm font-semibold hover:bg-cobalt transition shadow-sm">
+              <i class="fa-brands fa-youtube text-lg"></i> Buscar "Fairy" en YouTube
+            </a>
+            <label class="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-ice text-navy text-sm font-medium hover:bg-frost transition cursor-pointer">
+              <i class="fa-solid fa-music"></i> Subir audio
+              <input id="fairyAudioFile" type="file" accept="audio/*" class="hidden" />
+            </label>
+          </div>
+          <audio id="fairyAudioPlayer" controls class="w-full rounded-xl mt-2"></audio>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-ice/55 border border-slate-200/70 p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-steel">Nota o letra personal (sin sincronización automática)</span>
+          <div class="flex items-center gap-2">
+            <label for="fairyFontSelect" class="text-xs text-slate-600">Fuente:</label>
+            <select id="fairyFontSelect" class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-navy focus:outline-none">
+              <option value="font-display">Cormorant Garamond</option>
+              <option value="font-serif">Playfair Display</option>
+              <option value="font-script">Dancing Script</option>
+              <option value="font-sans">Plus Jakarta Sans</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="fairyNotesArea" rows="3" placeholder="Escribe aquí una frase de Fairy o un mensaje para acompañar la canción..." class="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-lg text-navy focus:outline-none focus:ring-2 focus:ring-cobalt/30 font-display"></textarea>
+      </div>
+    </section>
+
+    <!-- SEPARADOR DECORATIVO 4 -->
+    <div id="decor-4"></div>
+
+    <!-- 6. VINILO "TE QUIERO" — HOMBRES G -->
+    <section id="cancion" class="bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10 vinyl-card">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-5 flex justify-center">
+          <div class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-full vinyl-disc flex items-center justify-center">
+            <div class="w-16 h-16 rounded-full bg-white border-4 border-navy flex flex-col items-center justify-center text-center shadow-inner">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-navy leading-none">Hombres G</span>
+              <span class="text-[9px] text-steel mt-0.5 leading-none">45 RPM</span>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 space-y-4 text-center md:text-left">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ice text-steel text-xs font-semibold uppercase tracking-wider">
+            <i class="fa-solid fa-compact-disc"></i> Dedicatoria musical
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-navy">Te quiero — Hombres G</h2>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            A veces las palabras cortas dicen más que cualquier discurso. Dale reproducir en YouTube y acompáñala con este detalle.
+          </p>
+          <div class="pt-1">
+            <a href="https://www.youtube.com/results?search_query=Hombres+G+Te+quiero" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-navy text-white text-sm font-semibold hover:bg-cobalt transition shadow-sm">
+              <i class="fa-brands fa-youtube text-lg"></i> Escuchar en YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SECCIÓN DE REGALO INTERACTIVO -->
+    <section id="regalo" class="bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10 text-center space-y-6">
+      <div class="max-w-xl mx-auto space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-widest text-steel">Sorpresa final</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-navy">Un regalo para ti</h2>
+        <p id="giftQuestion" class="text-slate-700 text-lg sm:text-xl font-medium pt-1">¿Quieres abrir este regalo?</p>
+      </div>
+
+      <div id="giftControls" class="flex flex-wrap items-center justify-center gap-3">
+        <button id="giftPrimaryBtn" type="button" class="px-7 py-3 rounded-full bg-navy text-white text-sm font-semibold hover:bg-cobalt transition cursor-pointer">
+          Abrir regalo
+        </button>
+      </div>
+
+      <div id="giftRevealBox" class="hidden max-w-md mx-auto pt-2 space-y-4">
+        <div class="rounded-3xl overflow-hidden bg-ice/70 border border-slate-200/70 aspect-[4/5] p-3 flex items-center justify-center">
+          <img id="giftBouquetImg" alt="Ramo de flores azules y blancas" class="w-full h-full object-cover rounded-2xl hidden" />
+          <div id="giftBouquetSvg" class="w-full h-full flex items-center justify-center"></div>
+        </div>
+        <p class="font-serif text-xl text-navy">Para ti, con todo mi cariño y mis disculpas.</p>
+        <button id="giftReopenResetBtn" type="button" class="px-5 py-2 rounded-full border border-slate-200 text-navy text-xs font-semibold hover:bg-ice transition cursor-pointer">
+          Reiniciar regalo
+        </button>
+      </div>
+    </section>
+
+    <!-- 8. CIERRE FINAL CON RAMO AZUL Y BLANCO SINCRONIZADO -->
+    <footer class="bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-5">
+          <div class="rounded-3xl overflow-hidden bg-ice/70 border border-slate-200/70 aspect-[4/3] p-3 flex items-center justify-center">
+            <img id="finalBouquetImg" alt="Ramo final de flores azules y blancas" class="w-full h-full object-cover rounded-2xl hidden" />
+            <div id="finalBouquetSvg" class="w-full h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+        <div class="md:col-span-7 space-y-4">
+          <span id="finalGiftBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ice text-navy text-xs font-semibold">
+            <i class="fa-regular fa-envelope"></i> Regalo aún por abrir
+          </span>
+          <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-navy">
+            Siempre habrá espacio para volver a empezar.
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Puedes cambiar la foto de este ramo cuando quieras o reiniciar el recorrido del regalo.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <label class="px-5 py-2.5 rounded-full bg-ice text-navy text-sm font-medium hover:bg-frost transition cursor-pointer inline-flex items-center gap-2">
+              <i class="fa-regular fa-image"></i> Cambiar foto del ramo
+              <input id="bouquetInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="resetGiftBtn" type="button" class="px-5 py-2.5 rounded-full border border-slate-200 text-navy text-sm font-medium hover:bg-ice transition inline-flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-rotate-left"></i> Reiniciar regalo
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 9. SECCIÓN DE ALAS DE ÁNGEL CON ALETEO HACIA EL FINAL -->
+    <section id="alas-angel" class="soft-frame bg-white rounded-3xl border border-slate-200/70 shadow-sm p-6 sm:p-10 text-center space-y-6 overflow-hidden">
+      <div class="max-w-xl mx-auto space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-widest text-steel">Despedida en vuelo</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-semibold text-navy">Alas de ángel</h2>
+        <p id="angelFlightStatus" class="text-slate-600 text-sm sm:text-base">
+          Aleteando en calma hasta llegar al cierre del recorrido.
+        </p>
+      </div>
+
+      <div class="relative h-44 sm:h-52 rounded-3xl bg-gradient-to-b from-ice/80 via-white to-sky-50 border border-slate-200/70 flex items-center justify-center overflow-hidden">
+        <div id="angelWingsStage" class="angel-flight-active transition-transform duration-1000">
+          <svg viewBox="0 0 320 190" class="w-60 sm:w-72 h-auto drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alas de ángel azules y blancas">
+            <defs>
+              <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="65%" stop-color="#dbeafe" />
+                <stop offset="100%" stop-color="#93c5fd" />
+              </linearGradient>
+            </defs>
+            <!-- Ala izquierda -->
+            <g class="wing-left">
+              <path d="M145 115 C105 55, 42 42, 16 74 C44 82, 58 94, 34 108 C64 112, 76 122, 56 136 C92 135, 118 134, 145 126 Z" fill="url(#wingGrad)" stroke="#60a5fa" stroke-width="2.5" stroke-linejoin="round" />
+            </g>
+            <!-- Ala derecha -->
+            <g class="wing-right">
+              <path d="M175 115 C215 55, 278 42, 304 74 C276 82, 262 94, 286 108 C256 112, 244 122, 264 136 C228 135, 202 134, 175 126 Z" fill="url(#wingGrad)" stroke="#60a5fa" stroke-width="2.5" stroke-linejoin="round" />
+            </g>
+            <!-- Centro luminoso -->
+            <circle cx="160" cy="118" r="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="flyToEndBtn" type="button" class="px-6 py-2.5 rounded-full bg-navy text-white text-sm font-semibold hover:bg-cobalt transition cursor-pointer inline-flex items-center gap-2">
+          <i class="fa-solid fa-feather-pointed"></i> Volar hasta el final
+        </button>
+        <button id="toggleFlapBtn" type="button" class="px-5 py-2.5 rounded-full bg-ice text-navy text-sm font-medium hover:bg-frost transition cursor-pointer">
+          Pausar / reanudar aleteo
+        </button>
+      </div>
+    </section>
+
+    <!-- 10. APARTADO FINAL -->
+    <section id="fin-del-sitio" class="bg-navy text-white rounded-3xl p-8 sm:p-12 text-center shadow-md space-y-3">
+      <p class="text-xs uppercase tracking-[0.25em] text-sky-200 font-semibold">Cierre</p>
+      <h2 class="font-display text-3xl sm:text-5xl font-semibold leading-snug max-w-2xl mx-auto">
+        Se que no soy lo mejor pero perdon por todo, nisiquiera siento que esto es suficiente para ti pero lo hice solamente por ti. Te quiere coco.
+      </h2>
+      <p class="text-sky-100/85 text-sm sm:text-base max-w-md mx-auto">
+        Gracias por llegar hasta aquí.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- OVERLAY FORMAL A PANTALLA COMPLETA -->
+  <div id="formalOverlay" class="fixed inset-0 z-50 hidden pointer-events-auto bg-navy/95 backdrop-blur-md text-white flex flex-col items-center justify-center p-6 text-center" role="dialog" aria-modal="true" aria-label="Recordatorio importante del regalo">
+    <div class="max-w-2xl space-y-8 relative z-10">
+      <p class="formal-overlay-text text-3xl sm:text-5xl md:text-6xl font-semibold uppercase leading-snug">
+        ABRE EL REGALO QUE ES MUY IMPORTANTE
+      </p>
+      <div id="overlayYesButtons" class="hidden flex flex-wrap items-center justify-center gap-4 pt-2">
+        <button type="button" data-overlay-yes class="px-9 py-3.5 rounded-full bg-white text-navy font-semibold text-base tracking-wide hover:bg-ice transition shadow-lg cursor-pointer">
+          SÍ
+        </button>
+        <button type="button" data-overlay-yes class="px-9 py-3.5 rounded-full bg-cobalt text-white font-semibold text-base tracking-wide hover:bg-sky-500 transition shadow-lg cursor-pointer">
+          SÍ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- ILUSTRACIONES SVG NÍTIDAS DE RESPALDO ----------
+    function createBlueRoseBouquetSVG() {
+      return `
+        <svg viewBox="0 0 320 380" class="w-full h-full max-w-[300px]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ramo de rosas azules">
+          <defs>
+            <linearGradient id="wrapBlue" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#dbeafe" />
+              <stop offset="100%" stop-color="#93c5fd" />
+            </linearGradient>
+            <radialGradient id="roseDeep" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#60a5fa" />
+              <stop offset="55%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#0f2942" />
+            </radialGradient>
+          </defs>
+          <path d="M90 215 L160 358 L230 215 Z" fill="url(#wrapBlue)" stroke="#60a5fa" stroke-width="2" />
+          <path d="M138 258 Q160 274 182 258" fill="none" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round" />
+          <path d="M160 264 L132 308 M160 264 L188 308" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" />
+          <g fill="#2b6cb0" opacity="0.85">
+            <ellipse cx="95" cy="185" rx="28" ry="12" transform="rotate(-35 95 185)" />
+            <ellipse cx="225" cy="185" rx="28" ry="12" transform="rotate(35 225 185)" />
+            <ellipse cx="122" cy="120" rx="24" ry="10" transform="rotate(-55 122 120)" />
+            <ellipse cx="198" cy="120" rx="24" ry="10" transform="rotate(55 198 120)" />
+          </g>
+          <circle cx="160" cy="108" r="36" fill="url(#roseDeep)" />
+          <circle cx="114" cy="148" r="34" fill="url(#roseDeep)" />
+          <circle cx="206" cy="148" r="34" fill="url(#roseDeep)" />
+          <circle cx="136" cy="196" r="32" fill="#2563eb" />
+          <circle cx="184" cy="196" r="32" fill="#1e40af" />
+          <circle cx="160" cy="156" r="38" fill="#3b82f6" />
+          <circle cx="160" cy="156" r="18" fill="#dbeafe" opacity="0.35" />
+        </svg>
+      `;
+    }
+
+    function createBlueWhiteBouquetSVG() {
+      return `
+        <svg viewBox="0 0 320 380" class="w-full h-full max-w-[300px]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ramo de flores azules y blancas">
+          <defs>
+            <linearGradient id="paperBW" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#bfdbfe" />
+            </linearGradient>
+            <radialGradient id="blueBloom" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#93c5fd" />
+              <stop offset="65%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#0f2942" />
+            </radialGradient>
+          </defs>
+          <path d="M88 210 L160 358 L232 210 Z" fill="url(#paperBW)" stroke="#93c5fd" stroke-width="2" />
+          <path d="M135 255 Q160 272 185 255" fill="none" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round" />
+          <circle cx="160" cy="102" r="32" fill="#ffffff" stroke="#93c5fd" stroke-width="3" />
+          <circle cx="110" cy="145" r="33" fill="url(#blueBloom)" />
+          <circle cx="210" cy="145" r="33" fill="url(#blueBloom)" />
+          <circle cx="134" cy="198" r="30" fill="#ffffff" stroke="#bfdbfe" stroke-width="3" />
+          <circle cx="186" cy="198" r="30" fill="url(#blueBloom)" />
+          <circle cx="160" cy="154" r="36" fill="#ffffff" stroke="#60a5fa" stroke-width="3" />
+          <circle cx="160" cy="154" r="16" fill="#3b82f6" opacity="0.25" />
+          <g fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2">
+            <circle cx="84" cy="110" r="6" />
+            <circle cx="236" cy="112" r="6" />
+            <circle cx="160" cy="60" r="6" />
+            <circle cx="76" cy="186" r="5" />
+            <circle cx="244" cy="184" r="5" />
+          </g>
+        </svg>
+      `;
+    }
+
+    function createPortraitSVG(title, accent = '#1d4ed8') {
+      const safe = (title || 'Personaje').replace(/</g, '&lt;').slice(0, 18);
+      return `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe" />
+              <stop offset="100%" stop-color="#bfdbfe" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="400" fill="url(#bg)" />
+          <circle cx="200" cy="150" r="66" fill="#ffffff" opacity="0.9" />
+          <path d="M90 365 C90 278 140 240 200 240 C260 240 310 278 310 365 Z" fill="${accent}" opacity="0.88" />
+          <text x="200" y="345" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#ffffff">${safe}</text>
+        </svg>
+      `)}`;
+    }
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function readFileAsDataURL(file, cb) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => cb(reader.result);
+      reader.readAsDataURL(file);
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (err) {
+        if (err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)) {
+          return false;
+        }
+        throw err;
+      }
+    }
+
+    function compressImageDataURL(dataUrl, maxDim = 900, quality = 0.78, cb) {
+      if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+        cb(dataUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          cb(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          cb(canvas.toDataURL('image/jpeg', quality));
+        } catch {
+          cb(dataUrl);
+        }
+      };
+      img.onerror = () => cb(dataUrl);
+      img.src = dataUrl;
+    }
+
+    function readCompressedImage(file, maxDim, quality, cb) {
+      readFileAsDataURL(file, (rawUrl) => {
+        compressImageDataURL(rawUrl, maxDim, quality, cb);
+      });
+    }
+
+    // ---------- 2. RAMO DE ROSAS AZULES (INTRODUCCIÓN) ----------
+    const STORAGE = {
+      introRose: 'amor_perdon_intro_rose_v1',
+      bouquet: 'amor_perdon_bouquet_v1',
+      characters: 'amor_perdon_chars_v1',
+      apology: 'amor_perdon_apology_v1',
+      giftOpened: 'amor_perdon_gift_opened_v1',
+      puzzleImg: 'amor_perdon_puzzle_img_v1',
+      fairyNote: 'amor_perdon_fairy_note_v1',
+      fairyFont: 'amor_perdon_fairy_font_v1',
+      pokeLetter: 'amor_perdon_poke_letter_v1',
+      pokeOpened: 'amor_perdon_poke_opened_v1',
+    };
+
+    const introRoseSvg = document.getElementById('introRoseSvg');
+    const introRoseImg = document.getElementById('introRoseImg');
+    introRoseSvg.innerHTML = createBlueRoseBouquetSVG();
+
+    function applyIntroRose(src) {
+      if (!src) return;
+      introRoseImg.src = src;
+      introRoseImg.onload = () => {
+        introRoseImg.classList.remove('hidden');
+        introRoseSvg.classList.add('hidden');
+      };
+      introRoseImg.onerror = () => {
+        introRoseImg.classList.add('hidden');
+        introRoseSvg.classList.remove('hidden');
+      };
+    }
+
+    applyIntroRose(localStorage.getItem(STORAGE.introRose));
+    document.getElementById('introRoseInput').addEventListener('change', (e) => {
+      readCompressedImage(e.target.files[0], 960, 0.8, (url) => {
+        applyIntroRose(url);
+        if (safeSetStorage(STORAGE.introRose, url)) {
+          showToast('Ramo de introducción actualizado');
+        } else {
+          showToast('Ramo aplicado (sin guardar por límite de espacio)');
+        }
+      });
+    });
+
+    // ---------- 3. PERSONAJES FAVORITOS ----------
+    const defaultCharacters = [
+      { id: 'c1', name: 'Personaje I', note: 'Siempre me recuerda a los días tranquilos.', frame: 'polaroid', image: createPortraitSVG('Personaje I', '#1d4ed8') },
+      { id: 'c2', name: 'Personaje II', note: 'Un clásico que nunca pasa de moda.', frame: 'double', image: createPortraitSVG('Personaje II', '#2563eb') },
+      { id: 'c3', name: 'Personaje III', note: 'El toque de fantasía de nuestra historia.', frame: 'classic', image: createPortraitSVG('Personaje III', '#0f2942') },
+    ];
+
+    let characters = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE.characters));
+        return Array.isArray(parsed) && parsed.length ? parsed : defaultCharacters;
+      } catch {
+        return defaultCharacters;
+      }
+    })();
+
+    let editingCharId = null;
+
+    const charactersGrid = document.getElementById('charactersGrid');
+    function frameClass(frame) {
+      if (frame === 'double') return 'char-frame-double';
+      if (frame === 'classic') return 'char-frame-classic';
+      return 'char-frame-polaroid';
+    }
+
+    function renderCharacters() {
+      if (!safeSetStorage(STORAGE.characters, JSON.stringify(characters))) {
+        showToast('Espacio lleno: algunos personajes no se guardaron');
+      }
+      charactersGrid.innerHTML = characters.map((c) => `
+        <article class="${frameClass(c.frame)} rounded-3xl flex flex-col">
+          <div class="aspect-square rounded-2xl bg-ice overflow-hidden border border-slate-200/70">
+            <img src="${c.image}" alt="${c.name}" class="w-full h-full object-cover" onerror="this.src='${createPortraitSVG(c.name)}'" />
+          </div>
+          <div class="pt-4 px-1 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-display text-2xl font-semibold text-navy leading-snug">${c.name}</h3>
+              <p class="text-slate-600 text-sm mt-1">${c.note || 'Favorito de la colección.'}</p>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+              <button data-edit-char="${c.id}" class="text-xs font-medium text-steel hover:text-navy transition inline-flex items-center gap-1">
+                <i class="fa-regular fa-pen-to-square"></i> Editar
+              </button>
+              <button data-delete-char="${c.id}" class="text-xs font-medium text-slate-400 hover:text-navy transition inline-flex items-center gap-1">
+                <i class="fa-regular fa-trash-can"></i> Eliminar
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      charactersGrid.querySelectorAll('[data-edit-char]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = characters.find((c) => c.id === btn.dataset.editChar);
+          if (!item) return;
+          editingCharId = item.id;
+          document.getElementById('charName').value = item.name;
+          document.getElementById('charNote').value = item.note || '';
+          document.getElementById('charFrame').value = item.frame || 'polaroid';
+          document.getElementById('charUrl').value = item.image.startsWith('data:image/svg+xml') ? '' : item.image;
+          document.getElementById('submitCharacterBtn').textContent = 'Actualizar personaje';
+          addCharacterForm.classList.remove('hidden');
+          document.getElementById('charName').focus();
+        });
+      });
+
+      charactersGrid.querySelectorAll('[data-delete-char]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          characters = characters.filter((item) => item.id !== btn.dataset.deleteChar);
+          renderCharacters();
+          showToast('Personaje eliminado');
+        });
+      });
+    }
+
+    const addCharacterForm = document.getElementById('addCharacterForm');
+    document.getElementById('openAddCharacterBtn').addEventListener('click', () => {
+      editingCharId = null;
+      addCharacterForm.reset();
+      document.getElementById('submitCharacterBtn').textContent = 'Guardar personaje';
+      addCharacterForm.classList.toggle('hidden');
+    });
+    document.getElementById('cancelAddCharacterBtn').addEventListener('click', () => {
+      editingCharId = null;
+      addCharacterForm.reset();
+      addCharacterForm.classList.add('hidden');
+    });
+
+    addCharacterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('charName').value.trim();
+      const note = document.getElementById('charNote').value.trim();
+      const frame = document.getElementById('charFrame').value;
+      const urlInput = document.getElementById('charUrl').value.trim();
+      const file = document.getElementById('charFile').files[0];
+
+      const existing = editingCharId ? characters.find((c) => c.id === editingCharId) : null;
+
+      const saveChar = (imgSrc) => {
+        const finalImage = imgSrc || (existing && existing.image) || createPortraitSVG(name);
+        if (existing) {
+          existing.name = name || existing.name;
+          existing.note = note;
+          existing.frame = frame;
+          existing.image = finalImage;
+          showToast('Personaje actualizado');
+        } else {
+          characters.unshift({
+            id: 'c_' + Date.now(),
+            name: name || 'Nuevo personaje',
+            note,
+            frame,
+            image: finalImage,
+          });
+          showToast('Personaje agregado');
+        }
+        editingCharId = null;
+        renderCharacters();
+        addCharacterForm.reset();
+        document.getElementById('submitCharacterBtn').textContent = 'Guardar personaje';
+        addCharacterForm.classList.add('hidden');
+      };
+
+      if (file) {
+        readCompressedImage(file, 720, 0.78, saveChar);
+      } else {
+        saveChar(urlInput || null);
+      }
+    });
+
+    renderCharacters();
+
+    // ---------- 4. SEPARADORES DECORATIVOS EDITABLES ----------
+    const decorConfigs = [
+      { id: 'decor-1', key: 'amor_perdon_decor_1', caption: 'Un respiro entre páginas' },
+      { id: 'decor-2', key: 'amor_perdon_decor_2', caption: 'Detalles que se quedan' },
+      { id: 'decor-3', key: 'amor_perdon_decor_3', caption: 'Lo que aún nos une' },
+      { id: 'decor-4', key: 'amor_perdon_decor_4', caption: 'Antes de abrir el regalo' },
+    ];
+
+    decorConfigs.forEach((cfg) => {
+      const container = document.getElementById(cfg.id);
+      const saved = (() => {
+        try { return JSON.parse(localStorage.getItem(cfg.key)) || {}; } catch { return {}; }
+      })();
+
+      container.innerHTML = `
+        <div class="bg-white/80 rounded-3xl border border-slate-200/70 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 shadow-sm">
+          <div class="w-full sm:w-28 h-24 rounded-2xl overflow-hidden bg-ice border border-slate-200/70 flex items-center justify-center shrink-0">
+            <img src="${saved.img || ''}" alt="${saved.caption || cfg.caption}" class="w-full h-full object-cover ${saved.img ? '' : 'hidden'}" />
+            <i class="fa-regular fa-images text-steel text-2xl ${saved.img ? 'hidden' : ''}"></i>
+          </div>
+          <div class="flex-1 w-full text-center sm:text-left">
+            <input type="text" value="${saved.caption || cfg.caption}" aria-label="Pie de foto" class="w-full bg-transparent font-serif italic text-navy text-lg focus:outline-none focus:underline" />
+          </div>
+          <label class="px-4 py-2 rounded-full bg-ice text-navy text-xs font-semibold hover:bg-frost transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-camera mr-1"></i> Foto
+            <input type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+      `;
+
+      const img = container.querySelector('img');
+      const icon = container.querySelector('i');
+      const inputText = container.querySelector('input[type="text"]');
+      const inputFile = container.querySelector('input[type="file"]');
+
+      const persist = () => {
+        const payload = JSON.stringify({
+          img: img.getAttribute('src') || '',
+          caption: inputText.value.trim(),
+        });
+        if (!safeSetStorage(cfg.key, payload)) {
+          // Reintenta guardando solo el pie de foto si la imagen excede el cupo
+          safeSetStorage(cfg.key, JSON.stringify({
+            img: '',
+            caption: inputText.value.trim(),
+          }));
+          showToast('Foto aplicada (sin guardar por límite de espacio)');
+        }
+      };
+
+      inputText.addEventListener('change', () => {
+        persist();
+        showToast('Pie de foto guardado');
+      });
+
+      inputFile.addEventListener('change', (e) => {
+        readCompressedImage(e.target.files[0], 640, 0.75, (url) => {
+          img.src = url;
+          img.classList.remove('hidden');
+          icon.classList.add('hidden');
+          persist();
+          showToast('Foto decorativa actualizada');
+        });
+      });
+    });
+
+    // ---------- 5. ROMPECABEZAS INTERACTIVO 3x3 Y 4x4 ----------
+    const puzzleGrid = document.getElementById('puzzleGrid');
+    const puzzleRefImg = document.getElementById('puzzleRefImg');
+    const puzzleMovesEl = document.getElementById('puzzleMoves');
+    const puzzleWinBanner = document.getElementById('puzzleWinBanner');
+    const size3Btn = document.getElementById('size3Btn');
+    const size4Btn = document.getElementById('size4Btn');
+
+    let puzzleSize = 3;
+    let puzzleImage = localStorage.getItem(STORAGE.puzzleImg) || createPortraitSVG('Rompecabezas', '#1d4ed8');
+    let tiles = [];
+    let selectedIdx = null;
+    let dragSrcIdx = null;
+    let moves = 0;
+
+    puzzleRefImg.src = puzzleImage;
+
+    function initPuzzle() {
+      const total = puzzleSize * puzzleSize;
+      tiles = Array.from({ length: total }, (_, i) => i);
+      shufflePuzzle();
+    }
+
+    function shufflePuzzle() {
+      moves = 0;
+      selectedIdx = null;
+      puzzleWinBanner.classList.add('hidden');
+      do {
+        for (let i = tiles.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+        }
+      } while (tiles.every((v, i) => v === i));
+      renderPuzzle();
+    }
+
+    function swapTiles(a, b) {
+      if (a === b || a == null || b == null) return;
+      [tiles[a], tiles[b]] = [tiles[b], tiles[a]];
+      moves += 1;
+      selectedIdx = null;
+      renderPuzzle();
+      if (tiles.every((v, i) => v === i)) {
+        puzzleWinBanner.classList.remove('hidden');
+        showToast('¡Rompecabezas completado!');
+      }
+    }
+
+    function renderPuzzle() {
+      puzzleMovesEl.textContent = `${moves} movimiento${moves === 1 ? '' : 's'}`;
+      puzzleGrid.style.gridTemplateColumns = `repeat(${puzzleSize}, minmax(0, 1fr))`;
+      puzzleGrid.innerHTML = '';
+
+      tiles.forEach((pieceIdx, posIdx) => {
+        const row = Math.floor(pieceIdx / puzzleSize);
+        const col = pieceIdx % puzzleSize;
+        const denom = Math.max(1, puzzleSize - 1);
+        const tile = document.createElement('div');
+        tile.className = 'puzzle-tile' + (selectedIdx === posIdx ? ' selected' : '');
+        tile.draggable = true;
+        tile.style.backgroundImage = `url("${puzzleImage}")`;
+        tile.style.backgroundSize = `${puzzleSize * 100}% ${puzzleSize * 100}%`;
+        tile.style.backgroundPosition = `${(col / denom) * 100}% ${(row / denom) * 100}%`;
+
+        tile.addEventListener('click', () => {
+          if (selectedIdx === null) {
+            selectedIdx = posIdx;
+            renderPuzzle();
+          } else if (selectedIdx === posIdx) {
+            selectedIdx = null;
+            renderPuzzle();
+          } else {
+            swapTiles(selectedIdx, posIdx);
+          }
+        });
+
+        tile.addEventListener('dragstart', () => { dragSrcIdx = posIdx; });
+        tile.addEventListener('dragover', (e) => { e.preventDefault(); tile.classList.add('drag-over'); });
+        tile.addEventListener('dragleave', () => tile.classList.remove('drag-over'));
+        tile.addEventListener('drop', (e) => {
+          e.preventDefault();
+          tile.classList.remove('drag-over');
+          swapTiles(dragSrcIdx, posIdx);
+          dragSrcIdx = null;
+        });
+
+        puzzleGrid.appendChild(tile);
+      });
+    }
+
+    size3Btn.addEventListener('click', () => {
+      puzzleSize = 3;
+      size3Btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-navy text-white transition';
+      size4Btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-navy hover:bg-white/70 transition';
+      initPuzzle();
+    });
+
+    size4Btn.addEventListener('click', () => {
+      puzzleSize = 4;
+      size4Btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-navy text-white transition';
+      size3Btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-navy hover:bg-white/70 transition';
+      initPuzzle();
+    });
+
+    document.getElementById('shufflePuzzleBtn').addEventListener('click', shufflePuzzle);
+    document.getElementById('puzzleImageInput').addEventListener('change', (e) => {
+      readCompressedImage(e.target.files[0], 800, 0.8, (url) => {
+        puzzleImage = url;
+        safeSetStorage(STORAGE.puzzleImg, url);
+        puzzleRefImg.src = url;
+        shufflePuzzle();
+        showToast('Imagen del rompecabezas actualizada');
+      });
+    });
+
+    initPuzzle();
+
+    // ---------- 6. CARTA DE DISCULPA EDITABLE ----------
+    const defaultApology = `Perdóname por los momentos en los que no estuve a la altura o no supe expresarme como merecías.
+
+No escribo esto para justificarme, sino para decirte que me importa lo que sentimos y que valoro cada conversación, cada risa y cada pausa compartida. Si me das la oportunidad, quiero demostrarte con hechos que sigo aquí, cuidando lo nuestro.`;
+
+    const apologyView = document.getElementById('apologyView');
+    const apologyEditor = document.getElementById('apologyEditor');
+    const editApologyBtn = document.getElementById('editApologyBtn');
+    const saveApologyBtn = document.getElementById('saveApologyBtn');
+
+    function getApology() {
+      return localStorage.getItem(STORAGE.apology) || defaultApology;
+    }
+
+    function renderApology() {
+      apologyView.textContent = getApology();
+      apologyEditor.value = getApology();
+    }
+
+    editApologyBtn.addEventListener('click', () => {
+      apologyView.classList.add('hidden');
+      apologyEditor.classList.remove('hidden');
+      editApologyBtn.classList.add('hidden');
+      saveApologyBtn.classList.remove('hidden');
+      apologyEditor.focus();
+    });
+
+    saveApologyBtn.addEventListener('click', () => {
+      const next = apologyEditor.value.trim() || defaultApology;
+      localStorage.setItem(STORAGE.apology, next);
+      apologyEditor.classList.add('hidden');
+      apologyView.classList.remove('hidden');
+      saveApologyBtn.classList.add('hidden');
+      editApologyBtn.classList.remove('hidden');
+      renderApology();
+      showToast('Carta guardada');
+    });
+
+    document.getElementById('copyApologyBtn').addEventListener('click', () => {
+      const text = getApology();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Carta copiada')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Carta copiada');
+    }
+
+    document.getElementById('resetApologyBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE.apology);
+      apologyEditor.classList.add('hidden');
+      apologyView.classList.remove('hidden');
+      saveApologyBtn.classList.add('hidden');
+      editApologyBtn.classList.remove('hidden');
+      renderApology();
+      showToast('Carta restaurada');
+    });
+
+    renderApology();
+
+    // ---------- 5B. POKEBOLA INTERACTIVA (15 CLICS) + CARTA EDITABLE ----------
+    const POKE_TARGET_CLICKS = 15;
+    const defaultPokeLetter = `Perdóname por cualquier descuido, silencio o palabra mal elegida.
+
+Esta pokébola guardaba lo que a veces me cuesta decir en voz alta: que me importa lo que sentimos, que extraño tu calma y que quiero pedirte perdón con todo el corazón.`;
+
+    const pokeballBtn = document.getElementById('pokeballBtn');
+    const pokeballSvg = document.getElementById('pokeballSvg');
+    const pokeballGlow = document.getElementById('pokeballGlow');
+    const pokeballCore = document.getElementById('pokeballCore');
+    const pokeballUrgeText = document.getElementById('pokeballUrgeText');
+    const pokeballClicksLabel = document.getElementById('pokeballClicksLabel');
+    const pokeballProgressBar = document.getElementById('pokeballProgressBar');
+    const pokeballLetterBox = document.getElementById('pokeballLetterBox');
+    const resetPokeballBtn = document.getElementById('resetPokeballBtn');
+
+    const pokeLetterView = document.getElementById('pokeLetterView');
+    const pokeLetterEditor = document.getElementById('pokeLetterEditor');
+    const editPokeLetterBtn = document.getElementById('editPokeLetterBtn');
+    const savePokeLetterBtn = document.getElementById('savePokeLetterBtn');
+
+    let pokeClicks = 0;
+    let pokeOpened = localStorage.getItem(STORAGE.pokeOpened) === '1';
+    let lastPokeClickAt = 0;
+
+    function getPokeLetter() {
+      return localStorage.getItem(STORAGE.pokeLetter) || defaultPokeLetter;
+    }
+
+    function renderPokeLetter() {
+      pokeLetterView.textContent = getPokeLetter();
+      pokeLetterEditor.value = getPokeLetter();
+    }
+
+    function syncPokeballUI(isFast = false) {
+      const clamped = Math.min(pokeClicks, POKE_TARGET_CLICKS);
+      pokeballClicksLabel.textContent = `${clamped} / ${POKE_TARGET_CLICKS} clics`;
+      pokeballProgressBar.style.width = `${(clamped / POKE_TARGET_CLICKS) * 100}%`;
+
+      if (pokeOpened) {
+        pokeballBtn.classList.add('pokeball-open');
+        pokeballGlow.classList.remove('opacity-0');
+        pokeballCore.setAttribute('fill', '#3b82f6');
+        pokeballUrgeText.textContent = '¡La pokébola se abrió! Aquí tienes tu carta de perdón.';
+        pokeballLetterBox.classList.remove('hidden');
+      } else {
+        pokeballBtn.classList.remove('pokeball-open');
+        pokeballGlow.classList.add('opacity-0');
+        pokeballCore.setAttribute('fill', clamped > 0 ? '#60a5fa' : '#dbeafe');
+        pokeballLetterBox.classList.add('hidden');
+        if (clamped === 0) {
+          pokeballUrgeText.textContent = '¡Haz clic más rápido! Necesita 15 clics para abrirse.';
+        } else if (!isFast) {
+          pokeballUrgeText.textContent = `¡Más rápido! Te faltan ${POKE_TARGET_CLICKS - clamped} clics.`;
+        } else {
+          pokeballUrgeText.textContent = `¡Ese ritmo! Sigue así (${POKE_TARGET_CLICKS - clamped} restantes).`;
+        }
+      }
+    }
+
+    pokeballBtn.addEventListener('click', () => {
+      if (pokeOpened) {
+        pokeballLetterBox.classList.remove('hidden');
+        pokeballLetterBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      const now = Date.now();
+      const isFast = lastPokeClickAt > 0 && (now - lastPokeClickAt) < 420;
+      lastPokeClickAt = now;
+
+      pokeClicks += 1;
+      pokeballSvg.classList.remove('pokeball-shake');
+      void pokeballSvg.offsetWidth;
+      pokeballSvg.classList.add('pokeball-shake');
+
+      if (pokeClicks >= POKE_TARGET_CLICKS) {
+        pokeOpened = true;
+        localStorage.setItem(STORAGE.pokeOpened, '1');
+        syncPokeballUI(true);
+        showToast('¡Pokébola abierta! Carta revelada');
+      } else {
+        syncPokeballUI(isFast);
+      }
+    });
+
+    resetPokeballBtn.addEventListener('click', () => {
+      pokeClicks = 0;
+      pokeOpened = false;
+      lastPokeClickAt = 0;
+      localStorage.setItem(STORAGE.pokeOpened, '0');
+      pokeLetterEditor.classList.add('hidden');
+      pokeLetterView.classList.remove('hidden');
+      savePokeLetterBtn.classList.add('hidden');
+      editPokeLetterBtn.classList.remove('hidden');
+      syncPokeballUI(false);
+      showToast('Pokébola reiniciada');
+    });
+
+    editPokeLetterBtn.addEventListener('click', () => {
+      pokeLetterView.classList.add('hidden');
+      pokeLetterEditor.classList.remove('hidden');
+      editPokeLetterBtn.classList.add('hidden');
+      savePokeLetterBtn.classList.remove('hidden');
+      pokeLetterEditor.focus();
+    });
+
+    savePokeLetterBtn.addEventListener('click', () => {
+      const next = pokeLetterEditor.value.trim() || defaultPokeLetter;
+      localStorage.setItem(STORAGE.pokeLetter, next);
+      pokeLetterEditor.classList.add('hidden');
+      pokeLetterView.classList.remove('hidden');
+      savePokeLetterBtn.classList.add('hidden');
+      editPokeLetterBtn.classList.remove('hidden');
+      renderPokeLetter();
+      showToast('Carta de la pokébola guardada');
+    });
+
+    document.getElementById('copyPokeLetterBtn').addEventListener('click', () => {
+      const text = getPokeLetter();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Carta copiada')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    document.getElementById('resetPokeLetterBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE.pokeLetter);
+      pokeLetterEditor.classList.add('hidden');
+      pokeLetterView.classList.remove('hidden');
+      savePokeLetterBtn.classList.add('hidden');
+      editPokeLetterBtn.classList.remove('hidden');
+      renderPokeLetter();
+      showToast('Carta restaurada');
+    });
+
+    renderPokeLetter();
+    if (pokeOpened) pokeClicks = POKE_TARGET_CLICKS;
+    syncPokeballUI(false);
+
+    // ---------- 6B. SECCIÓN "FAIRY" — JOHN MICHAEL HOWELL ----------
+    const fairyAudioPlayer = document.getElementById('fairyAudioPlayer');
+    const fairyAudioFile = document.getElementById('fairyAudioFile');
+    const fairyNotesArea = document.getElementById('fairyNotesArea');
+    const fairyFontSelect = document.getElementById('fairyFontSelect');
+
+    let currentFairyAudioUrl = null;
+    fairyAudioFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (currentFairyAudioUrl) URL.revokeObjectURL(currentFairyAudioUrl);
+      currentFairyAudioUrl = URL.createObjectURL(file);
+      fairyAudioPlayer.src = currentFairyAudioUrl;
+      fairyAudioPlayer.play().catch(() => {});
+      showToast('Audio cargado para Fairy');
+    });
+
+    const fontClasses = ['font-display', 'font-serif', 'font-script', 'font-sans'];
+    function applyFairyFont(cls) {
+      const chosen = fontClasses.includes(cls) ? cls : 'font-display';
+      fairyNotesArea.classList.remove(...fontClasses);
+      fairyNotesArea.classList.add(chosen);
+      fairyFontSelect.value = chosen;
+      localStorage.setItem(STORAGE.fairyFont, chosen);
+    }
+
+    fairyNotesArea.value = localStorage.getItem(STORAGE.fairyNote) || '';
+    fairyNotesArea.addEventListener('input', () => {
+      localStorage.setItem(STORAGE.fairyNote, fairyNotesArea.value);
+    });
+    fairyFontSelect.addEventListener('change', () => applyFairyFont(fairyFontSelect.value));
+    applyFairyFont(localStorage.getItem(STORAGE.fairyFont) || 'font-display');
+
+    // ---------- 7 & 8. REGALO INTERACTIVO + RAMO FINAL SINCRONIZADO ----------
+    const giftQuestion = document.getElementById('giftQuestion');
+    const giftControls = document.getElementById('giftControls');
+    const giftRevealBox = document.getElementById('giftRevealBox');
+    const formalOverlay = document.getElementById('formalOverlay');
+    const overlayYesButtons = document.getElementById('overlayYesButtons');
+    const finalGiftBadge = document.getElementById('finalGiftBadge');
+
+    const giftBouquetSvg = document.getElementById('giftBouquetSvg');
+    const giftBouquetImg = document.getElementById('giftBouquetImg');
+    const finalBouquetSvg = document.getElementById('finalBouquetSvg');
+    const finalBouquetImg = document.getElementById('finalBouquetImg');
+
+    giftBouquetSvg.innerHTML = createBlueWhiteBouquetSVG();
+    finalBouquetSvg.innerHTML = createBlueWhiteBouquetSVG();
+
+    let giftStep = 0; // 0: inicial, 1: realmente, 2: seguro/a (sí/no)
+    let overlayTimerId = null;
+
+    function clearOverlayTimer() {
+      if (overlayTimerId !== null) {
+        window.clearTimeout(overlayTimerId);
+        overlayTimerId = null;
+      }
+    }
+
+    function closeFormalOverlay() {
+      clearOverlayTimer();
+      overlayYesButtons.classList.add('hidden');
+      formalOverlay.classList.add('hidden');
+    }
+
+    function applyBouquetPhoto(src) {
+      [
+        [giftBouquetImg, giftBouquetSvg],
+        [finalBouquetImg, finalBouquetSvg],
+      ].forEach(([img, svg]) => {
+        if (!src) {
+          img.classList.add('hidden');
+          svg.classList.remove('hidden');
+          return;
+        }
+        img.src = src;
+        img.onload = () => {
+          img.classList.remove('hidden');
+          svg.classList.add('hidden');
+        };
+        img.onerror = () => {
+          img.classList.add('hidden');
+          svg.classList.remove('hidden');
+        };
+      });
+    }
+
+    function setGiftOpenedState(opened) {
+      closeFormalOverlay();
+      try {
+        localStorage.setItem(STORAGE.giftOpened, opened ? '1' : '0');
+      } catch {}
+
+      // Asegura que el ramo con respaldo SVG esté visible en ambos lugares
+      applyBouquetPhoto(localStorage.getItem(STORAGE.bouquet) || '');
+
+      if (opened) {
+        giftStep = 3;
+        giftQuestion.textContent = '¡Regalo abierto! Un ramo azul y blanco para ti.';
+        giftControls.innerHTML = '';
+        giftControls.classList.add('hidden');
+        giftRevealBox.classList.remove('hidden');
+        finalGiftBadge.innerHTML = '<i class="fa-solid fa-check"></i> Regalo abierto';
+      } else {
+        giftStep = 0;
+        giftQuestion.textContent = '¿Quieres abrir este regalo?';
+        giftRevealBox.classList.add('hidden');
+        giftControls.classList.remove('hidden');
+        giftControls.innerHTML = `
+          <button id="giftPrimaryBtn" type="button" data-gift-action="next" class="px-7 py-3 rounded-full bg-navy text-white text-sm font-semibold hover:bg-cobalt transition cursor-pointer">
+            Abrir regalo
+          </button>
+        `;
+        finalGiftBadge.innerHTML = '<i class="fa-regular fa-envelope"></i> Regalo aún por abrir';
+      }
+    }
+
+    function showSureButtons() {
+      giftStep = 2;
+      giftQuestion.textContent = '¿Seguro/a de abrirlo?';
+      giftControls.classList.remove('hidden');
+      giftControls.innerHTML = `
+        <button id="giftYesBtn" type="button" data-gift-action="yes" class="px-7 py-3 rounded-full bg-navy text-white text-sm font-semibold hover:bg-cobalt transition cursor-pointer">Sí</button>
+        <button id="giftNoBtn" type="button" data-gift-action="no" class="px-7 py-3 rounded-full border border-slate-300 text-navy text-sm font-semibold hover:bg-ice transition cursor-pointer">No</button>
+      `;
+    }
+
+    function triggerFormalOverlay() {
+      clearOverlayTimer();
+      overlayYesButtons.classList.add('hidden');
+      formalOverlay.classList.remove('hidden');
+      overlayTimerId = window.setTimeout(() => {
+        overlayYesButtons.classList.remove('hidden');
+        overlayTimerId = null;
+      }, 5000);
+    }
+
+    // Delegación limpia para los controles del regalo (sin duplicar listeners)
+    giftControls.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-gift-action]');
+      if (!btn) return;
+      const action = btn.dataset.giftAction;
+
+      if (action === 'next') {
+        if (giftStep === 0) {
+          giftStep = 1;
+          giftQuestion.textContent = '¿Realmente quieres abrirlo?';
+        } else if (giftStep === 1) {
+          showSureButtons();
+        }
+      } else if (action === 'yes') {
+        setGiftOpenedState(true);
+      } else if (action === 'no') {
+        triggerFormalOverlay();
+      }
+    });
+
+    // Cualquier botón "SÍ" del overlay cierra el overlay y abre el regalo
+    formalOverlay.addEventListener('click', (e) => {
+      const yesBtn = e.target.closest('[data-overlay-yes]');
+      if (!yesBtn) return;
+      setGiftOpenedState(true);
+      showToast('¡Regalo abierto!');
+    });
+
+    document.getElementById('giftReopenResetBtn').addEventListener('click', () => {
+      setGiftOpenedState(false);
+      showToast('Regalo reiniciado');
+    });
+
+    document.getElementById('bouquetInput').addEventListener('change', (e) => {
+      readCompressedImage(e.target.files[0], 960, 0.8, (url) => {
+        applyBouquetPhoto(url);
+        if (safeSetStorage(STORAGE.bouquet, url)) {
+          showToast('Foto del ramo actualizada');
+        } else {
+          showToast('Ramo aplicado (sin guardar por límite de espacio)');
+        }
+      });
+    });
+
+    document.getElementById('resetGiftBtn').addEventListener('click', () => {
+      setGiftOpenedState(false);
+      showToast('Regalo reiniciado');
+    });
+
+    applyBouquetPhoto(localStorage.getItem(STORAGE.bouquet));
+    setGiftOpenedState(localStorage.getItem(STORAGE.giftOpened) === '1');
+
+    // ---------- 9 & 10. ALAS DE ÁNGEL HASTA "FIN DE ESTE SITIO" ----------
+    const angelWingsStage = document.getElementById('angelWingsStage');
+    const angelFlightStatus = document.getElementById('angelFlightStatus');
+    const flyToEndBtn = document.getElementById('flyToEndBtn');
+    const toggleFlapBtn = document.getElementById('toggleFlapBtn');
+    const finDelSitio = document.getElementById('fin-del-sitio');
+
+    let flapPaused = false;
+    let flightTimeout = null;
+
+    toggleFlapBtn.addEventListener('click', () => {
+      flapPaused = !flapPaused;
+      const wings = angelWingsStage.querySelectorAll('.wing-left, .wing-right');
+      wings.forEach((w) => {
+        w.style.animationPlayState = flapPaused ? 'paused' : 'running';
+      });
+      angelWingsStage.style.animationPlayState = flapPaused ? 'paused' : 'running';
+      showToast(flapPaused ? 'Aleteo pausado' : 'Aleteo reanudado');
+    });
+
+    flyToEndBtn.addEventListener('click', () => {
+      clearTimeout(flightTimeout);
+      angelFlightStatus.textContent = 'Las alas están volando hacia el final...';
+      angelWingsStage.style.transform = 'translate(90px, 65px) scale(0.88)';
+      angelWingsStage.style.opacity = '0.35';
+
+      flightTimeout = window.setTimeout(() => {
+        finDelSitio.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        angelFlightStatus.textContent = 'Llegaron al mensaje final de coco.';
+        showToast('Llegaste al mensaje final');
+
+        window.setTimeout(() => {
+          angelWingsStage.style.transform = '';
+          angelWingsStage.style.opacity = '1';
+        }, 900);
+      }, 650);
+    });
+  </script>
+</body>
+</html>
